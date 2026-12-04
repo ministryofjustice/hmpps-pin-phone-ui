@@ -1,0 +1,59 @@
+{% extends "../../partials/layout.njk" %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
+{%- from "moj/components/pagination/macro.njk" import mojPagination -%}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{% set backLinkHref = "/pin-phone" %}
+{% set pageTitle = "View transaction history" %}
+
+{% block pageTitle %}
+  {{ pageTitle }} - GOV.UK
+{% endblock %}
+<div class="history-tab-filter govuk-!-display-none-print">
+        <div class="govuk-heading-m">View by</div>
+        <form>
+            {{ govukSelect({
+                id: "month",
+                name: "month",
+                label: {
+                    text: "Month"
+                },
+                items: months | setSelected(formValues.month)
+            }) }}
+            {{ govukSelect({
+                id: "year",
+                name: "year",
+                label: {
+                    text: "Year"
+                },
+                items: years | setSelected(formValues.year)
+            }) }}
+
+            {{ govukButton({
+                text: "View",
+                type: "submit",
+                preventDoubleClick: true,
+                attributes: { "data-qa": "trans-filter-view-button" }
+            }) }}
+        </form>
+    </div>
+{% block content %}
+  <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+
+    {{ govukTable({
+      classes: "govuk-!-width-three-quarters",
+      head: [
+        { text: "Date", classes: "govuk-!-width-one-third" },
+        { text: "Time", classes: "govuk-!-width-one-third" },
+        { text: "Credit bought", classes: "govuk-!-width-one-third" },
+      ],
+      rows: tableRows
+    }) }}
+    {{ mojPagination(pagination) }}
+  {% else %}
+    <p class="govuk-body govuk-!-font-weight-bold">You have no transaction history.</p>
+  {% endif %}
+{% endblock %}

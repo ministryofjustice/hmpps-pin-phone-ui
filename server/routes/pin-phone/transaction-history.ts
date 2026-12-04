@@ -1,0 +1,91 @@
+import { Router } from 'express'
+import { LaunchpadUser } from '@ministryofjustice/hmpps-prisoner-auth'
+import AuditService, { Page } from '../../services/auditService'
+import paginationService from '../../services/paginationService'
+import config from '../../config'
+import PinPhoneService from '../../services/pinPhoneService'
+import { PATHS } from '../../constants/paths'
+import { TransactionHistory } from '../../pinPhone.model'
+import TelemetryService from '../../services/telemetryService'
+
+const PAGE_SIZE = 10
+
+export default function viewTransactionsRoutes(
+  router: Router,
+  auditService: AuditService,
+  pinPhoneService: PinPhoneService,
+  telemetryService: TelemetryService,
+): Router {
+  router.get(PATHS.VIEW_TRANSACTION, async (req, res, _next) => {
+    await auditService.logPageView(Page.VIEW_TRANSACTIONS, { who: res.locals.user.username, correlationId: req.id })
+    const now = new Date()
+
+    const month = req.query.month ? Number(req.query.month) : now.getMonth() + 1 // JavaScript months are 0-based
+
+    const year = req.query.year ? Number(req.query.year) : now.getFullYear()
+    const user = req.user as LaunchpadUser
+    const allTransactions = await pinPhoneService.retrieveTransactions(user.userId, null, null)
+    req.session.allTransactions = allTransactions
+
+    if (allTransactions.length === 0) {
+      return res.render('pages/pin-phone/view-transactions', {
+        pinPhoneApps: config.prisonerAppsUrl,
+        hasTransactions: false,
+      })
+    }
+
+    const currentPage = Number.parseInt(req.query.page as string, 10) || 0
+    const { pageTransactions, totalElements } = getPaginatedTransactions(allTransactions, currentPage)
+
+    const url = new URL(`${req.protocol}://${req.get('host')}${req.originalUrl}`)
+    const pagination = paginationService.getPagination({ totalElements, page: currentPage, size: PAGE_SIZE }, url)
+    telemetryService.trackEvent('PIN_PHONE_VIEW_TRANSACTIONS', user, {
+      prisonCode: user.establishment.agency_id,
+    })
+    return res.render('pages/pin-phone/view-transactions', {
+      pinPhoneApps: config.prisonerAppsUrl,
+      tableRows: pageTransactions,
+      pagination,
+      hasTransactions: true,
+      formValues: {
+        month,
+        year,
+      },
+      months: [
+        { text: 'January', value: 0 },
+        { text: 'February', value: 1 },
+        { text: 'March', value: 2 },
+        { text: 'April', value: 3 },
+        { text: 'May', value: 4 },
+        { text: 'June', value: 5 },
+        { text: 'July', value: 6 },
+        { text: 'August', value: 7 },
+        { text: 'September', value: 8 },
+        { text: 'October', value: 9 },
+        { text: 'November', value: 10 },
+        { text: 'December', value: 11 },
+      ],
+      years: getLast4Years(),
+    })
+  })
+
+  return router
+}
+
+function getLast4Years() {
+  const currentYear = new Date().getFullYear()
+  const numberOfYears = 4
+  return Array.from({ length: numberOfYears }, (_, i) => i + currentYear - numberOfYears + 1)
+    .map(year => ({ text: year, value: year }))
+    .reverse()
+}
+function getPaginatedTransactions(transactions: TransactionHistory[], page: number) {
+  const sortedTransactions = [...transactions].sort((a, b) => a.date.localeCompare(b.date))
+  const start = page * PAGE_SIZE
+  const end = Math.min(start + PAGE_SIZE, sortedTransactions.length)
+
+  return {
+    pageTransactions: sortedTransactions.slice(start, end),
+    totalElements: sortedTransactions.length,
+  }
+}
