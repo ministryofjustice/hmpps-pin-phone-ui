@@ -1,0 +1,92 @@
+{% extends "../../partials/layout.njk" %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+{%- from "moj/components/pagination/macro.njk" import mojPagination -%}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: backLinkUrl
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <h1 class="govuk-heading-l">{{ 'Michael Smith' }}</h1>
+
+  {# Narrow summary list (half width matches the shorter divider lines in the wireframe) #}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-one-half">
+      {{ govukSummaryList({
+        rows: [
+          {
+            key: { text: "Contact type" },
+            value: { text: 'SOCIAL' }
+          },
+          {
+            key: { text: "Relationship" },
+            value: { text: 'Mother' }
+          },
+          {
+            key: { text: "Phone number" },
+            value: { text: '07438577080' }
+          }
+        ]
+      }) }}
+    </div>
+  </div>
+
+  {# View by Month / Year filter #}
+<h2 class="govuk-heading-s govuk-!-margin-bottom-2">View by</h2>
+<form method="get" class="govuk-!-margin-bottom-6">
+  <div class="app-inline-filter">
+    {{ govukSelect({
+      id: "month",
+      name: "month",
+      label: { text: "Month" },
+      formGroup: { classes: "govuk-!-margin-bottom-0" },
+      items: monthItems
+    }) }}
+
+    {{ govukSelect({
+      id: "year",
+      name: "year",
+      label: { text: "Year" },
+      formGroup: { classes: "govuk-!-margin-bottom-0" },
+      items: yearItems
+    }) }}
+
+    {{ govukButton({
+      text: "View",
+      classes: "govuk-!-margin-bottom-0"
+    }) }}
+  </div>
+</form>
+
+  {% if tableRows.length %}
+    {{ govukTable({
+      classes: "govuk-!-width-three-quarters",
+      head: [
+        { text: "Date" },
+        { text: "Time" },
+        { text: "Call duration" },
+        { text: "Cost" }
+      ],
+      rows: tableRows
+    }) }}
+    {{ mojPagination(pagination) }}
+  {% else %}
+    <p class="govuk-body">No calls found for this period.</p>
+  {% endif %}
+
+  {# Bottom secondary button #}
+  <div class="govuk-!-margin-top-6">
+    {{ govukButton({
+      text: "Back to call history",
+      href: backLinkUrl,
+      classes: "govuk-button--secondary"
+    }) }}
+  </div>
+{% endblock %}
