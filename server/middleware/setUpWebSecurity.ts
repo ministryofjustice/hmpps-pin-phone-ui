@@ -36,7 +36,6 @@ export default function setUpWebSecurity(): Router {
           connectSrc: [
             "'self'",
             (_req: Request, res: Response) => `'nonce-${res.locals.cspNonce}'`,
-            'https://dc.services.visualstudio.com/v2/track',
             'https://northeurope-0.in.applicationinsights.azure.com/v2/track',
             'https://js.monitor.azure.com',
           ],
