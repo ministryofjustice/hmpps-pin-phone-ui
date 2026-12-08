@@ -42,7 +42,7 @@
     </div>
 {% block content %}
   <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
-
+    {% if hasTransactions %}
     {{ govukTable({
       classes: "govuk-!-width-three-quarters",
       head: [
