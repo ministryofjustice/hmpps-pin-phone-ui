@@ -80,12 +80,11 @@ function getLast4Years() {
     .reverse()
 }
 function getPaginatedTransactions(transactions: TransactionHistory[], page: number) {
-  const sortedTransactions = [...transactions].sort((a, b) => a.date.localeCompare(b.date))
   const start = page * PAGE_SIZE
-  const end = Math.min(start + PAGE_SIZE, sortedTransactions.length)
+  const end = Math.min(start + PAGE_SIZE, transactions.length)
 
   return {
-    pageTransactions: sortedTransactions.slice(start, end),
-    totalElements: sortedTransactions.length,
+    pageTransactions: transactions.slice(start, end),
+    totalElements: transactions.length,
   }
 }
