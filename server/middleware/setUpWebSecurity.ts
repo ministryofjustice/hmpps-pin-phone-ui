@@ -12,15 +12,13 @@ export default function setUpWebSecurity(): Router {
   router.use((_req: Request, res: Response, next: NextFunction) => {
     res.locals.cspNonce = crypto.randomBytes(16).toString('hex')
     next()
-  })
-  
+  })  
  const scriptSrc = [
     "'self'",
     (_req: Request, res: Response) => `'nonce-${res.locals.cspNonce}'`,
     'js.monitor.azure.com',
   ] as Array<string>
-    
-  router.use(
+router.use(
     helmet({
       contentSecurityPolicy: {
         directives: {
