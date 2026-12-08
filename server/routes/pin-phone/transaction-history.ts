@@ -5,8 +5,9 @@ import paginationService from '../../services/paginationService'
 import config from '../../config'
 import PinPhoneService from '../../services/pinPhoneService'
 import { PATHS } from '../../constants/paths'
-import { TransactionHistory } from '../../pinPhone.model'
+import {PrisonerContact, TransactionHistory} from '../../pinPhone.model'
 import TelemetryService from '../../services/telemetryService'
+import {convertToTitleCase} from "../../utils/utils";
 
 const PAGE_SIZE = 10
 
@@ -44,7 +45,7 @@ export default function viewTransactionsRoutes(
     })
     return res.render('pages/pin-phone/view-transactions', {
       pinPhoneApps: config.prisonerAppsUrl,
-      tableRows: pageTransactions,
+      tableRows: formatContactsForTable(pageTransactions),
       pagination,
       hasTransactions: true,
       formValues: {
@@ -87,4 +88,12 @@ function getPaginatedTransactions(transactions: TransactionHistory[], page: numb
     pageTransactions: transactions.slice(start, end),
     totalElements: transactions.length,
   }
+}
+
+function formatContactsForTable(transactionHistories: TransactionHistory[]) {
+  return transactionHistories.map(history => [
+    {text: history.date},
+    {text: history.time},
+    {text: history.amount},
+  ])
 }
