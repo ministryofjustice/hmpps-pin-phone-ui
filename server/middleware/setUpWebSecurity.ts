@@ -13,7 +13,7 @@ export default function setUpWebSecurity(): Router {
     res.locals.cspNonce = crypto.randomBytes(16).toString('hex')
     next()
   })
- const scriptSrc = [
+  const scriptSrc = [
     "'self'",
     (_req: Request, res: Response) => `'nonce-${res.locals.cspNonce}'`,
     'js.monitor.azure.com',
