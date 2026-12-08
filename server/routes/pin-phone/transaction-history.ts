@@ -24,7 +24,7 @@ export default function viewTransactionsRoutes(
 
     const year = req.query.year ? Number(req.query.year) : now.getFullYear()
     const user = req.user as LaunchpadUser
-    const allTransactions = await pinPhoneService.retrieveTransactions(user.userId, null, null)
+    const allTransactions = await pinPhoneService.retrieveTransactions(user.userId, month, year)
     req.session.allTransactions = allTransactions
 
     if (allTransactions.length === 0) {
