@@ -14,7 +14,7 @@ export default function setUpWebSecurity(): Router {
     next()
   })
   
-  const scriptSrc = [
+ const scriptSrc = [
     "'self'",
     (_req: Request, res: Response) => `'nonce-${res.locals.cspNonce}'`,
     'js.monitor.azure.com',
