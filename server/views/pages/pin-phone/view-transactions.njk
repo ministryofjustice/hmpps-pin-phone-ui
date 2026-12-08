@@ -51,7 +51,11 @@
         { text: "Time", classes: "govuk-!-width-one-third" },
         { text: "Credit bought", classes: "govuk-!-width-one-third" }
       ],
-      rows: tableRows
+      rows: rows: tableRows.map(row => [
+                { text: row.date },
+                { text: row.time },
+                { text: row.amount }
+              ])
     }) }}
     {{ mojPagination(pagination) }}
   {% else %}
