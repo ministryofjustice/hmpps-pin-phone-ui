@@ -27,4 +27,8 @@ export default class PinPhoneService {
   completePayment(cartId: string, paymentRequest: PaymentRequest) {
     return this.digitalPinPhoneApiClient.completePayment(cartId, paymentRequest)
   }
+
+  retrieveTransactions(prisonerNumber: string, month: number, year: number) {
+    return this.digitalPinPhoneApiClient.fetchTransactionHistory(prisonerNumber, month, year)
+  }
 }
