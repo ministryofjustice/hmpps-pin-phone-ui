@@ -39,8 +39,8 @@ export default function viewTransactionsRoutes(
       { text: 'October', value: 10 },
       { text: 'November', value: 11 },
       { text: 'December', value: 12 },
-    ] as const;
-    
+    ] as const
+
     if (allTransactions.length === 0) {
       return res.render('pages/pin-phone/view-transactions', {
         pinPhoneApps: config.prisonerAppsUrl,
@@ -49,7 +49,7 @@ export default function viewTransactionsRoutes(
           month,
           year,
         },
-        months: months,
+        months,
         years: getLast4Years(),
       })
     }
@@ -62,7 +62,7 @@ export default function viewTransactionsRoutes(
     telemetryService.trackEvent('PIN_PHONE_VIEW_TRANSACTIONS', user, {
       prisonCode: user.establishment.agency_id,
     })
-    
+
     return res.render('pages/pin-phone/view-transactions', {
       tableRows: formatTransactionForTable(pageTransactions),
       pagination,
@@ -71,7 +71,7 @@ export default function viewTransactionsRoutes(
         month,
         year,
       },
-      months: months,
+      months,
       years: getLast4Years(),
     })
   })
