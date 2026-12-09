@@ -13,9 +13,9 @@
 {% block pageTitle %}
   {{ pageTitle }} - GOV.UK
 {% endblock %}
-<div>
-        <div class="govuk-heading-m">View by</div>
-        <form>
+  <div class="govuk-!-padding-3 govuk-!-margin-bottom-5 form-background">
+    <h2 class="govuk-heading-m">View by</h2>
+    <form class="horizontal-form">
             {{ govukSelect({
                 id: "month",
                 name: "month",
