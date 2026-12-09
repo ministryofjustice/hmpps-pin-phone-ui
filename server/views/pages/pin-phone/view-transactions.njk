@@ -15,8 +15,8 @@
 {% endblock %}
 {% block content %}
   <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
-    <div class="govuk-!-padding-3 govuk-!-margin-bottom-5 form-background">
-      <h2 class="govuk-heading-m">View by</h2>
+    <div class="history-tab-filter govuk-!-display-none-print">
+     <div class="govuk-heading-m">View by</div>
       <form class="horizontal-form">
               {{ govukSelect({
                   id: "month",
@@ -34,7 +34,7 @@
                   },
                   items: years | setSelected(formValues.year)
               }) }}
-  
+
               {{ govukButton({
                   text: "View",
                   type: "submit",
