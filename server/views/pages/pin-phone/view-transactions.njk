@@ -13,36 +13,36 @@
 {% block pageTitle %}
   {{ pageTitle }} - GOV.UK
 {% endblock %}
-  <div class="govuk-!-padding-3 govuk-!-margin-bottom-5 form-background">
-    <h2 class="govuk-heading-m">View by</h2>
-    <form class="horizontal-form">
-            {{ govukSelect({
-                id: "month",
-                name: "month",
-                label: {
-                    text: "Month"
-                },
-                items: months | setSelected(formValues.month)
-            }) }}
-            {{ govukSelect({
-                id: "year",
-                name: "year",
-                label: {
-                    text: "Year"
-                },
-                items: years | setSelected(formValues.year)
-            }) }}
-
-            {{ govukButton({
-                text: "View",
-                type: "submit",
-                preventDoubleClick: true,
-                attributes: { "data-qa": "trans-filter-view-button" }
-            }) }}
-        </form>
-    </div>
 {% block content %}
   <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+    <div class="govuk-!-padding-3 govuk-!-margin-bottom-5 form-background">
+      <h2 class="govuk-heading-m">View by</h2>
+      <form class="horizontal-form">
+              {{ govukSelect({
+                  id: "month",
+                  name: "month",
+                  label: {
+                      text: "Month"
+                  },
+                  items: months | setSelected(formValues.month)
+              }) }}
+              {{ govukSelect({
+                  id: "year",
+                  name: "year",
+                  label: {
+                      text: "Year"
+                  },
+                  items: years | setSelected(formValues.year)
+              }) }}
+  
+              {{ govukButton({
+                  text: "View",
+                  type: "submit",
+                  preventDoubleClick: true,
+                  attributes: { "data-qa": "trans-filter-view-button" }
+              }) }}
+          </form>
+      </div>
     {% if hasTransactions %}
     {{ govukTable({
       classes: "govuk-!-width-three-quarters",
