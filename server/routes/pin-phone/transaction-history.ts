@@ -90,9 +90,5 @@ function getPaginatedTransactions(transactions: TransactionHistory[], page: numb
 }
 
 function formatTransactionForTable(transactionHistories: TransactionHistory[]) {
-  return transactionHistories.map(history => [
-    {text: history.date},
-    {text: history.time},
-    {text: history.amount},
-  ])
+  return transactionHistories.map(history => [{ text: history.date }, { text: history.time }, { text: history.amount }])
 }
