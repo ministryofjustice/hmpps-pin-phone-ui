@@ -1,81 +1,77 @@
 import { Router } from 'express'
 import { LaunchpadUser } from '@ministryofjustice/hmpps-prisoner-auth'
-import AuditService from '../../services/auditService'
+
+import AuditService, { Page } from '../../services/auditService'
+import paginationService from '../../services/paginationService'
 import PinPhoneService from '../../services/pinPhoneService'
-// import TelemetryService from '../../services/telemetryService'
 import { PATHS } from '../../constants/paths'
-import { CallHistoryRequest } from '../../pinPhone.model'
+import { CallHistoryRecord, CallHistoryRequest } from '../../pinPhone.model'
+import config from '../../config'
+import logger from '../../../logger'
+import TelemetryService from '../../services/telemetryService'
 
-export const validateCallHistoryRequest = (request: {
-  prisonerId: string
-  startDate: Date
-  endDate: Date
-  pageSize: number
-  pageNumber: number
-}): string[] => {
-  const errors: string[] = []
+const PAGE_SIZE = 10
 
-  if (!request.prisonerId?.trim()) {
-    errors.push('prisonerId is required')
-  }
-
-  if (!request.startDate) {
-    errors.push('startDate is required')
-  } else if (Number.isNaN(request.startDate.getTime())) {
-    errors.push('startDate must be a valid date')
-  }
-
-  if (!request.endDate) {
-    errors.push('endDate is required')
-  } else if (Number.isNaN(request.endDate.getTime())) {
-    errors.push('endDate must be a valid date')
-  }
-
-  if (request.startDate && request.endDate && request.endDate < request.startDate) {
-    errors.push('endDate must be after startDate')
-  }
-
-  if (!Number.isInteger(request.pageSize) || request.pageSize < 1) {
-    errors.push('pageSize must be greater than 0')
-  }
-
-  if (!Number.isInteger(request.pageNumber) || request.pageNumber < 0) {
-    errors.push('pageNumber must be greater than or equal to 0')
-  }
-
-  return errors
-}
-
-export function viewCallHistoryRoutes(
+export default function viewCallHistoryRoutes(
   router: Router,
   auditService: AuditService,
   pinPhoneService: PinPhoneService,
-  // telemetryService: TelemetryService,
+  telemetryService: TelemetryService,
 ): Router {
-  router.post(PATHS.CHECK_CALL_HISTORY_PAGE, async (req, res, next) => {
+  router.get(PATHS.CHECK_CALL_HISTORY, async (req, res, next) => {
     try {
+      await auditService.logPageView(Page.VIEW_CALL_HISTORY, {
+        who: res.locals.user.username,
+        correlationId: req.id,
+      })
+
       const user = req.user as LaunchpadUser
-      const request: { prisonerId: string; startDate: Date; endDate: Date; pageSize: 20; pageNumber: 0 } = {
+
+      const request: CallHistoryRequest = {
+        reference: '',
         prisonerId: user.userId,
-        startDate: new Date(req.body.startDate),
-        endDate: new Date(req.body.endDate),
-        pageSize: req.body.pageSize ?? 20,
-        pageNumber: req.body.pageNumber ?? 0,
+        startDate: new Date(req.query.startDate as string),
+        endDate: new Date(req.query.endDate as string),
+        pageSize: PAGE_SIZE,
+        pageNumber: 0,
       }
 
-      const errors = validateCallHistoryRequest(request)
+      const callHistory = await pinPhoneService.retrieveCallHistory(request)
+      telemetryService.trackEvent('PIN_PHONE_VIEW_CALL_HISTORY', user, {
+        prisonCode: user.establishment.agency_id,
+      })
 
-      if (errors.length > 0) {
-        return res.status(400).json({
-          message: 'Validation failed',
-          errors,
+      logger.info(`Retrieved ${callHistory.calls.length} call records for prisoner ${user.userId}`)
+
+      req.session.callRecords = callHistory.calls
+
+      if (callHistory.calls.length === 0) {
+        return res.render('pages/pin-phone/check-call-history', {
+          pinPhoneApps: config.prisonerAppsUrl,
+          hasCallHistory: false,
         })
       }
 
-      const callHistory = await pinPhoneService.retrieveCallHistory(<CallHistoryRequest>request)
+      const currentPage = Number.parseInt(req.query.page as string, 10) || 0
+
+      const { pageCallHistory, totalElements } = getPaginatedCallHistory(callHistory.calls, currentPage)
+
+      const url = new URL(`${req.protocol}://${req.get('host')}${req.originalUrl}`)
+
+      const pagination = paginationService.getPagination(
+        {
+          totalElements,
+          page: currentPage,
+          size: PAGE_SIZE,
+        },
+        url,
+      )
 
       return res.render('pages/pin-phone/check-call-history', {
-        callHistory,
+        pinPhoneApps: config.prisonerAppsUrl,
+        tableRows: formatCallHistoryForTable(pageCallHistory),
+        pagination,
+        hasCallHistory: true,
       })
     } catch (error) {
       return next(error)
@@ -83,4 +79,54 @@ export function viewCallHistoryRoutes(
   })
 
   return router
+}
+
+function getPaginatedCallHistory(calls: CallHistoryRecord[], page: number) {
+  const start = page * PAGE_SIZE
+  const end = Math.min(start + PAGE_SIZE, calls.length)
+
+  return {
+    pageCallHistory: calls.slice(start, end),
+    totalElements: calls.length,
+  }
+}
+
+function formatCallHistoryForTable(callRecords: CallHistoryRecord[]) {
+  return callRecords.map(record => {
+    const callDate = record.transactionStartTime ? new Date(record.transactionStartTime) : null
+
+    return [
+      {
+        text: callDate?.toLocaleDateString('en-GB') ?? '',
+      },
+      {
+        text:
+          callDate?.toLocaleTimeString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+          }) ?? '',
+      },
+      {
+        text: formatDuration(record.durationSeconds),
+      },
+      {
+        text: `£${(record.costPence / 100).toFixed(2)}`,
+      },
+      {
+        text: record.contactName || 'Unknown',
+      },
+    ]
+  })
+}
+
+function formatDuration(seconds: number): string {
+  const hours = Math.floor(seconds / 3600)
+  const minutes = Math.floor((seconds % 3600) / 60)
+  const remainingSeconds = seconds % 60
+
+  if (hours > 0) {
+    return `${hours} hr ${minutes} mins ${remainingSeconds} secs`
+  }
+
+  return `${minutes} mins ${remainingSeconds} secs`
 }

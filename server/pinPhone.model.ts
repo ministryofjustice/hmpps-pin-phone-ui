@@ -96,7 +96,7 @@ export interface CallHistoryRequest {
 
 export interface CallHistoryResponse {
   reference: string
-  prisonId: string
+  prisonerId: string
   calls: CallHistoryRecord[]
 }
 
@@ -108,4 +108,5 @@ export interface CallHistoryRecord {
   durationSeconds: number
   costPence: number
   balancePence: number
+  contactName: string
 }
