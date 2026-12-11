@@ -81,7 +81,7 @@ export default class DigitalPinPhoneApiClient extends RestClient {
   async retrieveCallHistory(callHistoryRequest: CallHistoryRequest): Promise<CallHistoryResponse> {
     return this.post(
       {
-        path: `/api/callrecords`,
+        path: `/api/call-records`,
         data: { ...callHistoryRequest },
       },
       asSystem(),

@@ -6,7 +6,7 @@ export const PATHS = {
   VIEW_CONTACTS: '/pin-phone/view-contacts',
   PIN_PHONE_CONFIRMATION: '/pin-phone/buy-credit-confirmation',
   SHUTTER_PAGE: 'pages/shutter-page.njk',
-  CHECK_CALL_HISTORY: '/pin-phone/check-call-history',
+  VIEW_CALL_HISTORY: '/pin-phone/view-call-history',
 
   // BACKEND API
   CREATE_CART: '/api/carts',

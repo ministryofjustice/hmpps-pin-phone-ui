@@ -32,7 +32,7 @@ afterEach(() => {
   jest.resetAllMocks()
 })
 
-describe('GET /pin-phone/check-call-history', () => {
+describe('GET /pin-phone/view-call-history', () => {
   it('should render the call history page with call records', async () => {
     pinPhoneService.retrieveCallHistory.mockResolvedValue({
       reference: 'REF123',
@@ -51,7 +51,7 @@ describe('GET /pin-phone/check-call-history', () => {
       ],
     })
 
-    const response = await request(app).get(PATHS.CHECK_CALL_HISTORY).query({
+    const response = await request(app).get(PATHS.VIEW_CALL_HISTORY).query({
       startDate: '2026-03-01',
       endDate: '2026-03-31',
       page: 0,
@@ -70,7 +70,7 @@ describe('GET /pin-phone/check-call-history', () => {
       calls: [],
     })
 
-    const response = await request(app).get(PATHS.CHECK_CALL_HISTORY).query({
+    const response = await request(app).get(PATHS.VIEW_CALL_HISTORY).query({
       startDate: '2026-03-01',
       endDate: '2026-03-31',
       page: 0,
@@ -100,7 +100,7 @@ describe('GET /pin-phone/check-call-history', () => {
       calls,
     })
 
-    const responsePage0 = await request(app).get(PATHS.CHECK_CALL_HISTORY).query({
+    const responsePage0 = await request(app).get(PATHS.VIEW_CALL_HISTORY).query({
       startDate: '2026-03-01',
       endDate: '2026-03-31',
       page: 0,
@@ -111,7 +111,7 @@ describe('GET /pin-phone/check-call-history', () => {
     expect(responsePage0.text).toContain('Contact 09')
     expect(responsePage0.text).not.toContain('Contact 10')
 
-    const responsePage1 = await request(app).get(PATHS.CHECK_CALL_HISTORY).query({
+    const responsePage1 = await request(app).get(PATHS.VIEW_CALL_HISTORY).query({
       startDate: '2026-03-01',
       endDate: '2026-03-31',
       page: 1,

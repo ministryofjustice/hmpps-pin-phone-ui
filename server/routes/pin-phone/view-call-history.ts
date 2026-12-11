@@ -18,7 +18,7 @@ export default function viewCallHistoryRoutes(
   pinPhoneService: PinPhoneService,
   telemetryService: TelemetryService,
 ): Router {
-  router.get(PATHS.CHECK_CALL_HISTORY, async (req, res, next) => {
+  router.get(PATHS.VIEW_CALL_HISTORY, async (req, res, next) => {
     try {
       await auditService.logPageView(Page.VIEW_CALL_HISTORY, {
         who: res.locals.user.username,
@@ -46,7 +46,7 @@ export default function viewCallHistoryRoutes(
       req.session.callRecords = callHistory.calls
 
       if (callHistory.calls.length === 0) {
-        return res.render('pages/pin-phone/check-call-history', {
+        return res.render('pages/pin-phone/view-call-history', {
           pinPhoneApps: config.prisonerAppsUrl,
           hasCallHistory: false,
         })
@@ -67,7 +67,7 @@ export default function viewCallHistoryRoutes(
         url,
       )
 
-      return res.render('pages/pin-phone/check-call-history', {
+      return res.render('pages/pin-phone/view-call-history', {
         pinPhoneApps: config.prisonerAppsUrl,
         tableRows: formatCallHistoryForTable(pageCallHistory),
         pagination,
