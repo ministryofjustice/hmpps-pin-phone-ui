@@ -27,6 +27,8 @@ export default function viewCallHistoryRoutes(
 
       const user = req.user as LaunchpadUser
 
+      const currentPage = Number.parseInt(req.query.page as string, 10) || 0
+
       const endDate = new Date()
 
       const startDate = new Date()
@@ -38,7 +40,7 @@ export default function viewCallHistoryRoutes(
         startDate,
         endDate,
         pageSize: PAGE_SIZE,
-        pageNumber: 0,
+        pageNumber: currentPage + 1,
       }
 
       logger.info(`Call history request: ${JSON.stringify(request)}`)
@@ -58,8 +60,6 @@ export default function viewCallHistoryRoutes(
           hasCallHistory: false,
         })
       }
-
-      const currentPage = Number.parseInt(req.query.page as string, 10) || 0
 
       const { pageCallHistory, totalElements } = getPaginatedCallHistory(callHistory.calls, currentPage)
 
