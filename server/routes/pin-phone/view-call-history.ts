@@ -27,14 +27,21 @@ export default function viewCallHistoryRoutes(
 
       const user = req.user as LaunchpadUser
 
+      const endDate = new Date()
+
+      const startDate = new Date()
+      startDate.setMonth(startDate.getMonth() - 1)
+
       const request: CallHistoryRequest = {
-        reference: '',
+        reference: crypto.randomUUID().replace(/-/g, '').substring(0, 20),
         prisonerId: user.userId,
-        startDate: new Date(req.query.startDate as string),
-        endDate: new Date(req.query.endDate as string),
+        startDate,
+        endDate,
         pageSize: PAGE_SIZE,
         pageNumber: 0,
       }
+
+      logger.info(`Call history request: ${JSON.stringify(request)}`)
 
       const callHistory = await pinPhoneService.retrieveCallHistory(request)
       telemetryService.trackEvent('PIN_PHONE_VIEW_CALL_HISTORY', user, {
