@@ -84,3 +84,31 @@ export interface CompleteCartResponse {
   orderId: string | null
   cartId: string
 }
+
+export interface CallHistoryRequest {
+  reference: string
+  prisonerId: string
+  startDate: Date
+  endDate: Date
+  pageSize: number
+  pageNumber: number
+}
+
+export interface CallHistoryResponse {
+  reference: string
+  prisonerId: string
+  calls: CallHistoryRecord[]
+}
+
+export interface CallHistoryRecord {
+  id: number
+  phoneNumber: string
+  callTime: Date | null
+  duration: number
+  costPence: number
+  balancePence: number
+  type: number
+  contactName: string
+  contactTypeDescription: string
+  prisonCode: string
+}
