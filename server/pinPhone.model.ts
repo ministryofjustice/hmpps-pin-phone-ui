@@ -102,11 +102,13 @@ export interface CallHistoryResponse {
 
 export interface CallHistoryRecord {
   id: number
-  telephoneNumber: string
-  transactionStartTime: Date | null
-  contactType: string
-  durationSeconds: number
+  phoneNumber: string
+  callTime: Date | null
+  duration: number
   costPence: number
   balancePence: number
+  type: number
   contactName: string
+  contactTypeDescription: string
+  prisonCode: string
 }

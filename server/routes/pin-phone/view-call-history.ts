@@ -100,7 +100,7 @@ function getPaginatedCallHistory(calls: CallHistoryRecord[], page: number) {
 
 function formatCallHistoryForTable(callRecords: CallHistoryRecord[]) {
   return callRecords.map(record => {
-    const callDate = record.transactionStartTime ? new Date(record.transactionStartTime) : null
+    const callDate = record.callTime ? new Date(record.callTime) : null
 
     return [
       {
@@ -114,7 +114,7 @@ function formatCallHistoryForTable(callRecords: CallHistoryRecord[]) {
           }) ?? '',
       },
       {
-        text: formatDuration(record.durationSeconds),
+        text: formatDuration(record.duration),
       },
       {
         text: `£${(record.costPence / 100).toFixed(2)}`,
