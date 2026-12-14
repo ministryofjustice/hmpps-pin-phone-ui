@@ -272,7 +272,6 @@ describe('GET /pin-phone/view-call-history', () => {
     expect(response.text).toContain('Michael Smith')
     expect(response.text).toContain('£0.10')
     expect(response.text).toContain('0 mins 23 secs')
-
     expect(response.text).not.toContain('Invalid Date')
   })
 
@@ -325,15 +324,17 @@ describe('GET /pin-phone/view-call-history', () => {
     it('should allow access when feature flag is enabled', async () => {
       pinPhoneService.retrieveCallHistory.mockResolvedValue([createCallRecord()])
 
-      mockEvaluateBoolean.mockReturnValue({
-        enabled: true,
-      })
-
       const response = await request(app).get(PATHS.VIEW_CALL_HISTORY)
 
       expect(response.status).toBe(200)
 
-      expect(mockEvaluateBoolean).toHaveBeenCalledWith('view-call-history', expect.any(String), {})
+      expect(mockCreateFliptClient).toHaveBeenCalledTimes(1)
+
+      expect(mockEvaluateBoolean).toHaveBeenCalledWith({
+        flagKey: 'view-call-history',
+        entityId: expect.any(String),
+        context: {},
+      })
 
       expect(pinPhoneService.retrieveCallHistory).toHaveBeenCalledTimes(1)
     })
@@ -347,6 +348,12 @@ describe('GET /pin-phone/view-call-history', () => {
 
       expect(response.status).toBe(302)
       expect(response.headers.location).toBe('/pin-phone')
+
+      expect(mockEvaluateBoolean).toHaveBeenCalledWith({
+        flagKey: 'view-call-history',
+        entityId: expect.any(String),
+        context: {},
+      })
 
       expect(pinPhoneService.retrieveCallHistory).not.toHaveBeenCalled()
       expect(auditService.logPageView).not.toHaveBeenCalled()
@@ -388,6 +395,7 @@ describe('GET /pin-phone/view-call-history', () => {
 
       expect(mockEvaluateBoolean).not.toHaveBeenCalled()
       expect(pinPhoneService.retrieveCallHistory).not.toHaveBeenCalled()
+      expect(auditService.logPageView).not.toHaveBeenCalled()
     })
   })
 })
