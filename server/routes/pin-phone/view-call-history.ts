@@ -129,17 +129,33 @@ function formatCallHistoryForTable(callRecords: CallHistoryRecord[]) {
 
     const validCallDate = callDate && !Number.isNaN(callDate.getTime()) ? callDate : null
 
+    const formattedDate = validCallDate
+      ? validCallDate.toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          timeZone: 'Europe/London',
+        })
+      : ''
+
+    const formattedTime = validCallDate
+      ? validCallDate
+          .toLocaleTimeString('en-GB', {
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true,
+            timeZone: 'Europe/London',
+          })
+          .replace(/\s/g, '')
+          .toLowerCase()
+      : ''
+
     return [
       {
-        text: validCallDate?.toLocaleDateString('en-GB') ?? '',
+        text: formattedDate,
       },
       {
-        text:
-          validCallDate?.toLocaleTimeString('en-GB', {
-            hour: '2-digit',
-            minute: '2-digit',
-            timeZone: 'Europe/London',
-          }) ?? '',
+        text: formattedTime,
       },
       {
         text: formatDuration(record.duration),
@@ -150,7 +166,7 @@ function formatCallHistoryForTable(callRecords: CallHistoryRecord[]) {
       {
         html: `
           <a class="govuk-link"
-             href="${PATHS.VIEW_CONTACT_DETAILS}?callId=${encodeURIComponent(record.id)}">
+             href="${PATHS.VIEW_CONTACT_DETAILS}?callId=${record.id}">
             ${escapeHtml(record.contactName || 'Unknown')}
           </a>
         `,
@@ -158,7 +174,6 @@ function formatCallHistoryForTable(callRecords: CallHistoryRecord[]) {
     ]
   })
 }
-
 /**
  * Convert call duration from seconds to a readable format.
  */

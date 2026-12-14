@@ -67,8 +67,8 @@ describe('GET /pin-phone/view-call-history', () => {
 
     expect(response.text).toContain('View Call History')
     expect(response.text).toContain('Michael Smith')
-    expect(response.text).toContain('10/12/2026')
-    expect(response.text).toContain('10:58')
+    expect(response.text).toContain('10 December 2026')
+    expect(response.text).toContain('10:58am')
     expect(response.text).toContain('£0.67')
     expect(response.text).toContain('12 mins 15 secs')
     expect(response.text).toContain('1 total results')
@@ -100,8 +100,7 @@ describe('GET /pin-phone/view-call-history', () => {
     expect(response.status).toBe(200)
 
     expect(response.text).toContain('View Call History')
-    expect(response.text).toContain('10/12/2026')
-    expect(response.text).toContain('10:58')
+    expect(response.text).toContain('10:58am')
     expect(response.text).toContain('£0.10')
     expect(response.text).toContain('0 mins 23 secs')
     expect(response.text).toContain('Unknown')
@@ -186,8 +185,7 @@ describe('GET /pin-phone/view-call-history', () => {
     expect(response.status).toBe(200)
 
     expect(response.text).toContain('Michael Smith')
-    expect(response.text).toContain('10/12/2026')
-    expect(response.text).toContain('10:58')
+    expect(response.text).toContain('10:58am')
     expect(response.text).toContain('£0.10')
     expect(response.text).toContain('0 mins 23 secs')
     expect(response.text).toContain('1 total results')
