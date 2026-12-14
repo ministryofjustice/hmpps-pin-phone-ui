@@ -12,17 +12,18 @@ import createFliptClient from '../../data/fliptClient'
 jest.mock('../../services/auditService')
 jest.mock('../../services/pinPhoneService')
 jest.mock('../../services/telemetryService')
+jest.mock('../../data/fliptClient')
 
 const auditService = new AuditService(null) as jest.Mocked<AuditService>
 
 const pinPhoneService = new PinPhoneService(null) as jest.Mocked<PinPhoneService>
 
-const mockIsEnabled = jest.fn()
-const mockCreateFliptClient = jest.mocked(createFliptClient)
-
 const telemetryService = {
   trackEvent: jest.fn(),
 } as unknown as jest.Mocked<TelemetryService>
+
+const mockEvaluateBoolean = jest.fn()
+const mockCreateFliptClient = jest.mocked(createFliptClient)
 
 let app: Express
 
@@ -41,6 +42,17 @@ const createCallRecord = (overrides: Partial<CallHistoryRecord> = {}): CallHisto
 })
 
 beforeEach(() => {
+  jest.clearAllMocks()
+
+  mockEvaluateBoolean.mockReset()
+  mockEvaluateBoolean.mockReturnValue({
+    enabled: true,
+  })
+
+  mockCreateFliptClient.mockResolvedValue({
+    evaluateBoolean: mockEvaluateBoolean,
+  } as unknown as Awaited<ReturnType<typeof createFliptClient>>)
+
   app = appWithAllRoutes({
     services: {
       auditService,
@@ -49,21 +61,11 @@ beforeEach(() => {
     },
     userSupplier: () => user,
   })
-  jest.clearAllMocks()
-
-  mockIsEnabled.mockReset()
-  mockIsEnabled.mockResolvedValue(true)
-
-  mockCreateFliptClient.mockResolvedValue({
-    isEnabled: mockIsEnabled,
-  } as Awaited<ReturnType<typeof createFliptClient>>)
 })
 
 afterEach(() => {
   jest.resetAllMocks()
 })
-
-jest.mock('../../data/fliptClient')
 
 describe('GET /pin-phone/view-call-history', () => {
   it('should render the call history page with call records', async () => {
@@ -132,7 +134,6 @@ describe('GET /pin-phone/view-call-history', () => {
 
     expect(response.text).toContain('View Call History')
     expect(response.text).toContain('You have no call history')
-
     expect(response.text).not.toContain('Michael Smith')
 
     expect(pinPhoneService.retrieveCallHistory).toHaveBeenCalledTimes(1)
@@ -303,7 +304,6 @@ describe('GET /pin-phone/view-call-history', () => {
 
     expect(response.text).toContain('Michael Smith')
     expect(response.text).toContain('govuk-link')
-
     expect(response.text).toContain('callId=2147524003')
   })
 
@@ -319,5 +319,75 @@ describe('GET /pin-phone/view-call-history', () => {
         correlationId: expect.any(String),
       }),
     )
+  })
+
+  describe('Feature flag', () => {
+    it('should allow access when feature flag is enabled', async () => {
+      pinPhoneService.retrieveCallHistory.mockResolvedValue([createCallRecord()])
+
+      mockEvaluateBoolean.mockReturnValue({
+        enabled: true,
+      })
+
+      const response = await request(app).get(PATHS.VIEW_CALL_HISTORY)
+
+      expect(response.status).toBe(200)
+
+      expect(mockEvaluateBoolean).toHaveBeenCalledWith('view-call-history', expect.any(String), {})
+
+      expect(pinPhoneService.retrieveCallHistory).toHaveBeenCalledTimes(1)
+    })
+
+    it('should redirect when feature flag is disabled', async () => {
+      mockEvaluateBoolean.mockReturnValue({
+        enabled: false,
+      })
+
+      const response = await request(app).get(PATHS.VIEW_CALL_HISTORY)
+
+      expect(response.status).toBe(302)
+      expect(response.headers.location).toBe('/pin-phone')
+
+      expect(pinPhoneService.retrieveCallHistory).not.toHaveBeenCalled()
+      expect(auditService.logPageView).not.toHaveBeenCalled()
+    })
+
+    it('should not retrieve call history when feature flag is disabled', async () => {
+      mockEvaluateBoolean.mockReturnValue({
+        enabled: false,
+      })
+
+      const response = await request(app).get(PATHS.VIEW_CALL_HISTORY)
+
+      expect(response.status).toBe(302)
+
+      expect(pinPhoneService.retrieveCallHistory).not.toHaveBeenCalled()
+    })
+
+    it('should return 500 when Flipt evaluation fails', async () => {
+      const error = new Error('Flipt evaluation failed')
+
+      mockEvaluateBoolean.mockImplementation(() => {
+        throw error
+      })
+
+      const response = await request(app).get(PATHS.VIEW_CALL_HISTORY)
+
+      expect(response.status).toBe(500)
+
+      expect(pinPhoneService.retrieveCallHistory).not.toHaveBeenCalled()
+      expect(auditService.logPageView).not.toHaveBeenCalled()
+    })
+
+    it('should return 500 when Flipt client initialization fails', async () => {
+      mockCreateFliptClient.mockRejectedValue(new Error('Failed to initialize Flipt'))
+
+      const response = await request(app).get(PATHS.VIEW_CALL_HISTORY)
+
+      expect(response.status).toBe(500)
+
+      expect(mockEvaluateBoolean).not.toHaveBeenCalled()
+      expect(pinPhoneService.retrieveCallHistory).not.toHaveBeenCalled()
+    })
   })
 })

@@ -1,13 +1,13 @@
 import { Request, Response, NextFunction } from 'express'
-import fliptClient from '../data/fliptClient'
+import createFliptClient from '../data/fliptClient'
 
 const requireFeatureFlag = (flagKey: string) => async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const client = await fliptClient()
+    const client = await createFliptClient()
 
-    const enabled = await client.isEnabled(flagKey, req.user?.username || 'anonymous', {}, false)
+    const result = client.evaluateBoolean(flagKey, req.user?.username || 'anonymous', {})
 
-    if (!enabled) {
+    if (!result.enabled) {
       return res.redirect('/pin-phone')
     }
 

@@ -9,15 +9,20 @@ describe('requireFeatureFlag', () => {
   let res: Response
   let next: jest.MockedFunction<NextFunction>
 
-  const mockIsEnabled = jest.fn()
+  const mockEvaluateBoolean = jest.fn()
   const mockFliptClient = jest.mocked(fliptClient)
 
   beforeEach(() => {
     jest.clearAllMocks()
 
-    mockFliptClient.mockResolvedValue({
-      isEnabled: mockIsEnabled,
+    mockEvaluateBoolean.mockReset()
+    mockEvaluateBoolean.mockReturnValue({
+      enabled: true,
     })
+
+    mockFliptClient.mockResolvedValue({
+      evaluateBoolean: mockEvaluateBoolean,
+    } as unknown as Awaited<ReturnType<typeof fliptClient>>)
 
     req = {
       user: {
@@ -33,29 +38,39 @@ describe('requireFeatureFlag', () => {
   })
 
   it('should call next when feature flag is enabled', async () => {
-    mockIsEnabled.mockResolvedValue(true)
+    mockEvaluateBoolean.mockReturnValue({
+      enabled: true,
+    })
 
     await requireFeatureFlag('view-call-history')(req, res, next)
 
-    expect(mockIsEnabled).toHaveBeenCalledWith('view-call-history', 'test-user', {}, false)
+    expect(mockFliptClient).toHaveBeenCalledTimes(1)
+
+    expect(mockEvaluateBoolean).toHaveBeenCalledWith('view-call-history', 'test-user', {})
 
     expect(next).toHaveBeenCalledWith()
     expect(res.redirect).not.toHaveBeenCalled()
   })
 
   it('should redirect when feature flag is disabled', async () => {
-    mockIsEnabled.mockResolvedValue(false)
+    mockEvaluateBoolean.mockReturnValue({
+      enabled: false,
+    })
 
     await requireFeatureFlag('view-call-history')(req, res, next)
+
+    expect(mockEvaluateBoolean).toHaveBeenCalledWith('view-call-history', 'test-user', {})
 
     expect(res.redirect).toHaveBeenCalledWith('/pin-phone')
     expect(next).not.toHaveBeenCalled()
   })
 
-  it('should pass errors to next when Flipt fails', async () => {
+  it('should pass errors to next when Flipt evaluation fails', async () => {
     const error = new Error('Flipt unavailable')
 
-    mockIsEnabled.mockRejectedValue(error)
+    mockEvaluateBoolean.mockImplementation(() => {
+      throw error
+    })
 
     await requireFeatureFlag('view-call-history')(req, res, next)
 
@@ -66,13 +81,12 @@ describe('requireFeatureFlag', () => {
   it('should use anonymous when username is missing', async () => {
     req = {} as Request
 
-    mockIsEnabled.mockResolvedValue(true)
-
     await requireFeatureFlag('view-call-history')(req, res, next)
 
-    expect(mockIsEnabled).toHaveBeenCalledWith('view-call-history', 'anonymous', {}, false)
+    expect(mockEvaluateBoolean).toHaveBeenCalledWith('view-call-history', 'anonymous', {})
 
     expect(next).toHaveBeenCalledWith()
+    expect(res.redirect).not.toHaveBeenCalled()
   })
 
   it('should pass client initialization errors to next', async () => {
@@ -83,6 +97,15 @@ describe('requireFeatureFlag', () => {
     await requireFeatureFlag('view-call-history')(req, res, next)
 
     expect(next).toHaveBeenCalledWith(error)
-    expect(mockIsEnabled).not.toHaveBeenCalled()
+    expect(mockEvaluateBoolean).not.toHaveBeenCalled()
+    expect(res.redirect).not.toHaveBeenCalled()
+  })
+
+  it('should evaluate the specified feature flag', async () => {
+    await requireFeatureFlag('another-feature')(req, res, next)
+
+    expect(mockEvaluateBoolean).toHaveBeenCalledWith('another-feature', 'test-user', {})
+
+    expect(next).toHaveBeenCalledWith()
   })
 })
