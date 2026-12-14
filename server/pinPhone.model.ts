@@ -94,9 +94,7 @@ export interface CallHistoryRequest {
   pageNumber: number
 }
 
-export interface CallHistoryResponse {
-  calls: CallHistoryRecord[]
-}
+export type CallHistoryResponse = CallHistoryRecord[]
 
 export interface CallHistoryRecord {
   id: number

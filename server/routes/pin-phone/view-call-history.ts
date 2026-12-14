@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto'
 import { Router } from 'express'
 import { LaunchpadUser } from '@ministryofjustice/hmpps-prisoner-auth'
 
@@ -27,58 +28,66 @@ export default function viewCallHistoryRoutes(
 
       const user = req.user as LaunchpadUser
 
-      const currentPage = Number.parseInt(req.query.page as string, 10) || 0
+      // UI pagination is zero-based
+      const requestedPage = Number(req.query.page)
+      const currentPage = Number.isSafeInteger(requestedPage) && requestedPage >= 0 ? requestedPage : 0
 
+      // Get call history for the previous month
       const endDate = new Date()
 
-      const startDate = new Date()
+      const startDate = new Date(endDate)
       startDate.setMonth(startDate.getMonth() - 1)
 
       const request: CallHistoryRequest = {
-        reference: crypto.randomUUID().replace(/-/g, '').substring(0, 20),
+        reference: randomUUID().replace(/-/g, '').substring(0, 20),
         prisonerId: user.userId,
         startDate,
         endDate,
         pageSize: PAGE_SIZE,
-        pageNumber: currentPage + 1,
+        pageNumber: 1,
       }
 
       logger.info(`Call history request: ${JSON.stringify(request)}`)
 
-      const callHistory = await pinPhoneService.retrieveCallHistory(request)
-      // const callRecords = (await pinPhoneService.retrieveCallHistory(request))
+      // API returns CallHistoryRecord[] directly
+      const response = await pinPhoneService.retrieveCallHistory(request)
 
-      const calls = callHistory?.calls ?? []
+      const calls: CallHistoryRecord[] = Array.isArray(response) ? response : []
 
-      if (calls.length === 0) {
-        return res.render('pages/pin-phone/view-call-history', {
-          pinPhoneApps: config.prisonerAppsUrl,
-          hasCallHistory: false,
-        })
-      }
+      logger.info(`Retrieved ${calls.length} call records for prisoner ${user.userId}`)
+
+      // Store retrieved records in session
+      req.session.callRecords = calls
+
+      // Track call history page view
       telemetryService.trackEvent('PIN_PHONE_VIEW_CALL_HISTORY', user, {
         prisonCode: user.establishment.agency_id,
       })
 
-      logger.info(`Retrieved ${calls.length} call records for prisoner ${user.userId}`)
-
-      req.session.callRecords = calls
-
+      // Handle empty call history
       if (calls.length === 0) {
         return res.render('pages/pin-phone/view-call-history', {
           pinPhoneApps: config.prisonerAppsUrl,
           hasCallHistory: false,
+          tableRows: [],
         })
       }
 
-      const { pageCallHistory, totalElements } = getPaginatedCallHistory(callHistory.calls, currentPage)
+      // Ensure requested page is within the available range
+      const totalPages = Math.ceil(calls.length / PAGE_SIZE)
 
+      const page = Math.min(currentPage, totalPages - 1)
+
+      // Paginate call history
+      const { pageCallHistory, totalElements } = getPaginatedCallHistory(calls, page)
+
+      // Generate pagination URL
       const url = new URL(`${req.protocol}://${req.get('host')}${req.originalUrl}`)
 
       const pagination = paginationService.getPagination(
         {
           totalElements,
-          page: currentPage,
+          page,
           size: PAGE_SIZE,
         },
         url,
@@ -98,6 +107,9 @@ export default function viewCallHistoryRoutes(
   return router
 }
 
+/**
+ * Paginate call history records.
+ */
 function getPaginatedCallHistory(calls: CallHistoryRecord[], page: number) {
   const start = page * PAGE_SIZE
   const end = Math.min(start + PAGE_SIZE, calls.length)
@@ -108,19 +120,25 @@ function getPaginatedCallHistory(calls: CallHistoryRecord[], page: number) {
   }
 }
 
+/**
+ * Format call records for the GOV.UK table.
+ */
 function formatCallHistoryForTable(callRecords: CallHistoryRecord[]) {
   return callRecords.map(record => {
     const callDate = record.callTime ? new Date(record.callTime) : null
 
+    const validCallDate = callDate && !Number.isNaN(callDate.getTime()) ? callDate : null
+
     return [
       {
-        text: callDate?.toLocaleDateString('en-GB') ?? '',
+        text: validCallDate?.toLocaleDateString('en-GB') ?? '',
       },
       {
         text:
-          callDate?.toLocaleTimeString('en-GB', {
+          validCallDate?.toLocaleTimeString('en-GB', {
             hour: '2-digit',
             minute: '2-digit',
+            timeZone: 'Europe/London',
           }) ?? '',
       },
       {
@@ -130,12 +148,20 @@ function formatCallHistoryForTable(callRecords: CallHistoryRecord[]) {
         text: `£${(record.costPence / 100).toFixed(2)}`,
       },
       {
-        text: record.contactName || 'Unknown',
+        html: `
+          <a class="govuk-link"
+             href="${PATHS.VIEW_CONTACT_DETAILS}?callId=${encodeURIComponent(record.id)}">
+            ${escapeHtml(record.contactName || 'Unknown')}
+          </a>
+        `,
       },
     ]
   })
 }
 
+/**
+ * Convert call duration from seconds to a readable format.
+ */
 function formatDuration(seconds: number): string {
   const hours = Math.floor(seconds / 3600)
   const minutes = Math.floor((seconds % 3600) / 60)
@@ -146,4 +172,18 @@ function formatDuration(seconds: number): string {
   }
 
   return `${minutes} mins ${remainingSeconds} secs`
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, character => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }
+
+    return entities[character]
+  })
 }
