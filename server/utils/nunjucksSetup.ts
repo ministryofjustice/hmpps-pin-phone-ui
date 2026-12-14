@@ -45,4 +45,26 @@ export default function nunjucksSetup(app: express.Express, applicationInfo: App
 
   njkEnv.addFilter('initialiseName', initialiseName)
   njkEnv.addFilter('assetMap', (url: string) => assetManifest[url] || url)
+  njkEnv.addFilter('addDefaultSelectedValue', (items, text) => {
+    if (!items) return null
+
+    return [
+      {
+        text,
+        value: '',
+        selected: true,
+      },
+      ...items,
+    ]
+  })
+
+  njkEnv.addFilter(
+    'setSelected',
+    (items: { value: string; text: string }[], selected) =>
+      items &&
+      items.map(entry => ({
+        ...entry,
+        selected: entry && entry.value === selected,
+      })),
+  )
 }

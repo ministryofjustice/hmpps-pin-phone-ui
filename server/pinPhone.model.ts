@@ -84,3 +84,8 @@ export interface CompleteCartResponse {
   orderId: string | null
   cartId: string
 }
+export interface TransactionHistory {
+  date: string
+  time: string
+  amount: string
+}

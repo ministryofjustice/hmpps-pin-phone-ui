@@ -10,6 +10,7 @@ import {
   PolicyEvaluation,
   PolicyResult,
   PrisonerContact,
+  TransactionHistory,
 } from '../pinPhone.model'
 import { PATHS } from '../constants/paths'
 
@@ -71,6 +72,19 @@ export default class DigitalPinPhoneApiClient extends RestClient {
       {
         path: `/api/carts/${cartId}/checkout`,
         data: { ...paymentRequest },
+      },
+      asSystem(),
+    )
+  }
+
+  async fetchTransactionHistory(prn: string, month: number, year: number): Promise<TransactionHistory[]> {
+    return this.get(
+      {
+        path: `/api/prisoner/${prn}/transaction-history`,
+        query: {
+          month,
+          year,
+        },
       },
       asSystem(),
     )
