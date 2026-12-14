@@ -95,8 +95,6 @@ export interface CallHistoryRequest {
 }
 
 export interface CallHistoryResponse {
-  reference: string
-  prisonerId: string
   calls: CallHistoryRecord[]
 }
 

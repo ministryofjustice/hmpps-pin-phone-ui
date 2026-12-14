@@ -46,15 +46,25 @@ export default function viewCallHistoryRoutes(
       logger.info(`Call history request: ${JSON.stringify(request)}`)
 
       const callHistory = await pinPhoneService.retrieveCallHistory(request)
+      // const callRecords = (await pinPhoneService.retrieveCallHistory(request))
+
+      const calls = callHistory?.calls ?? []
+
+      if (calls.length === 0) {
+        return res.render('pages/pin-phone/view-call-history', {
+          pinPhoneApps: config.prisonerAppsUrl,
+          hasCallHistory: false,
+        })
+      }
       telemetryService.trackEvent('PIN_PHONE_VIEW_CALL_HISTORY', user, {
         prisonCode: user.establishment.agency_id,
       })
 
-      logger.info(`Retrieved ${callHistory.calls.length} call records for prisoner ${user.userId}`)
+      logger.info(`Retrieved ${calls.length} call records for prisoner ${user.userId}`)
 
-      req.session.callRecords = callHistory.calls
+      req.session.callRecords = calls
 
-      if (callHistory.calls.length === 0) {
+      if (calls.length === 0) {
         return res.render('pages/pin-phone/view-call-history', {
           pinPhoneApps: config.prisonerAppsUrl,
           hasCallHistory: false,
