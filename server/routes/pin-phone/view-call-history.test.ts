@@ -7,6 +7,7 @@ import PinPhoneService from '../../services/pinPhoneService'
 import { PATHS } from '../../constants/paths'
 import TelemetryService from '../../services/telemetryService'
 import { CallHistoryRecord } from '../../pinPhone.model'
+import createFliptClient from '../../data/fliptClient'
 
 jest.mock('../../services/auditService')
 jest.mock('../../services/pinPhoneService')
@@ -15,6 +16,9 @@ jest.mock('../../services/telemetryService')
 const auditService = new AuditService(null) as jest.Mocked<AuditService>
 
 const pinPhoneService = new PinPhoneService(null) as jest.Mocked<PinPhoneService>
+
+const mockIsEnabled = jest.fn()
+const mockCreateFliptClient = jest.mocked(createFliptClient)
 
 const telemetryService = {
   trackEvent: jest.fn(),
@@ -45,11 +49,21 @@ beforeEach(() => {
     },
     userSupplier: () => user,
   })
+  jest.clearAllMocks()
+
+  mockIsEnabled.mockReset()
+  mockIsEnabled.mockResolvedValue(true)
+
+  mockCreateFliptClient.mockResolvedValue({
+    isEnabled: mockIsEnabled,
+  } as Awaited<ReturnType<typeof createFliptClient>>)
 })
 
 afterEach(() => {
   jest.resetAllMocks()
 })
+
+jest.mock('../../data/fliptClient')
 
 describe('GET /pin-phone/view-call-history', () => {
   it('should render the call history page with call records', async () => {
