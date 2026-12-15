@@ -41,21 +41,26 @@
       </div>
     </div>
 
-    <div class="app-card app-card--blue">
-      <svg class="app-card__icon" viewBox="0 0 109 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="true">
-        <path d="M0 0H109V100H0V0Z" fill="#7042BF"/>
-        <path d="M27.5 5.5C17 5.5 10 13.5 10 26.5C10 44 21.5 62 35 75.5C48.5 89 65.5 98 80.5 98C94 98 103 91 103 79.5C103 76 101.5 73.5 98.5 71.5L83 62.5C78.5 60 75.5 61.5 72.5 64.5L67 71.5C65.5 73.5 64 74 62 73C49.5 66.5 38 55 31 42.5C30 40.5 30.5 39 32.5 37.5L39.5 31.5C42.5 29 43 26 41 22.5L29.5 6.5C29 5.8 28.5 5.5 27.5 5.5Z" fill="white"/>
-        <path d="M63.5 18.5A19 19 0 1 1 87 47" stroke="white" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M60.8 16L61.3 22.5L67.7 21.5" stroke="white" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M78 22V32L85.5 35.5" stroke="white" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M61 31L62 35M66 42L69.5 45M77 48L81.5 48.2" stroke="white" stroke-width="4.3" stroke-linecap="round"/>
-      </svg>
+    <div class="app-card app-card--purple">
+      <div class="app-card__header">
+        <svg class="app-card__icon" viewBox="0 0 109 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+          <path d="M27.5 5.5C17 5.5 10 13.5 10 26.5C10 44 21.5 62 35 75.5C48.5 89 65.5 98 80.5 98C94 98 103 91 103 79.5C103 76 101.5 73.5 98.5 71.5L83 62.5C78.5 60 75.5 61.5 72.5 64.5L67 71.5C65.5 73.5 64 74 62 73C49.5 66.5 38 55 31 42.5C30 40.5 30.5 39 32.5 37.5L39.5 31.5C42.5 29 43 26 41 22.5L29.5 6.5C29 5.8 28.5 5.5 27.5 5.5Z" fill="white"/>
+          <path d="M63.5 18.5A19 19 0 1 1 87 47" stroke="white" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M60.8 16L61.3 22.5L67.7 21.5" stroke="white" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M78 22V32L85.5 35.5" stroke="white" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M61 31L62 35M66 42L69.5 45M77 48L81.5 48.2" stroke="white" stroke-width="4.3" stroke-linecap="round"/>
+        </svg>
       </div>
+
       <div class="app-card__body">
         <h2 class="app-card__title">
-         <a href="{{ viewCallHistoryUrl }}" class="govuk-link govuk-link--no-visited-state app-card__link">Call History</a>
+          <a href="{{ viewCallHistoryUrl }}" class="govuk-link govuk-link--no-visited-state app-card__link">
+            Call History
+          </a>
         </h2>
-        <p class="govuk-body app-card__description">View your call history.</p>
+        <p class="govuk-body app-card__description">
+          View your call history.
+        </p>
       </div>
     </div>
 {% endblock %}
