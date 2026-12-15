@@ -1,6 +1,8 @@
 // Pin phone Card component
 $app-card-green: #00703c;
 $app-card-blue: #1d70b8;
+$app-card-purple: #7042bf;
+
 
 $app-card-width: 210px;
 
@@ -35,6 +37,11 @@ $app-card-width: 210px;
 
   .app-card--blue & {
     background-color: $app-card-blue;
+    color: govuk-colour("white");
+  }
+
+  .app-card--purple & {
+    background-color: $app-card-purple;
     color: govuk-colour("white");
   }
 }
