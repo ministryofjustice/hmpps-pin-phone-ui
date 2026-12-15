@@ -1,6 +1,5 @@
 import { HmppsUser } from '../../interfaces/hmppsUser'
-import { CallHistoryRecord } from '../../pinPhone.model'
-import { TransactionHistory } from '../../pinPhone.model'
+import { CallHistoryRecord, TransactionHistory } from '../../pinPhone.model'
 
 export declare module 'express-session' {
   // Declare that the session will potentially contain these additional fields

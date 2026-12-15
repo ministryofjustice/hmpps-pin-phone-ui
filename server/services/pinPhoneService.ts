@@ -36,6 +36,8 @@ export default class PinPhoneService {
 
   retrieveCallHistory(callHistoryRequest: CallHistoryRequest) {
     return this.digitalPinPhoneApiClient.retrieveCallHistory(callHistoryRequest)
+  }
+
   retrieveTransactions(prisonerNumber: string, month: number, year: number) {
     return this.digitalPinPhoneApiClient.fetchTransactionHistory(prisonerNumber, month, year)
   }
