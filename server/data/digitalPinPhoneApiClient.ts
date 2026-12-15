@@ -3,6 +3,8 @@ import type { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients
 import config from '../config'
 import logger from '../../logger'
 import {
+  CallHistoryRequest,
+  CallHistoryResponse,
   CompleteCartResponse,
   CreateCartRequest,
   EnrichedPinPhonePrisoner,
@@ -75,6 +77,13 @@ export default class DigitalPinPhoneApiClient extends RestClient {
       },
       asSystem(),
     )
+  }
+
+  async retrieveCallHistory(callHistoryRequest: CallHistoryRequest): Promise<CallHistoryResponse> {
+    return this.post({
+      path: `/api/call-records`,
+      data: { ...callHistoryRequest },
+    })
   }
 
   async fetchTransactionHistory(prn: string, month: number, year: number): Promise<TransactionHistory[]> {

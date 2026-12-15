@@ -6,6 +6,8 @@ export const PATHS = {
   VIEW_CONTACTS: '/pin-phone/view-contacts',
   PIN_PHONE_CONFIRMATION: '/pin-phone/buy-credit-confirmation',
   SHUTTER_PAGE: 'pages/shutter-page.njk',
+  VIEW_CALL_HISTORY: '/pin-phone/view-call-history',
+  VIEW_CONTACT_DETAILS: '',
   VIEW_TRANSACTION: '/pin-phone/view-transactions',
 
   // BACKEND API

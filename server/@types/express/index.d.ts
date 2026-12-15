@@ -1,5 +1,5 @@
 import { HmppsUser } from '../../interfaces/hmppsUser'
-import { TransactionHistory } from '../../pinPhone.model'
+import { CallHistoryRecord, TransactionHistory } from '../../pinPhone.model'
 
 export declare module 'express-session' {
   // Declare that the session will potentially contain these additional fields
@@ -10,6 +10,7 @@ export declare module 'express-session' {
     currentCreditPence: number
     cartId: string
     allContacts: PrisonerContact[]
+    callRecords: CallHistoryRecord[]
     allTransactions: TransactionHistory[]
   }
 }
