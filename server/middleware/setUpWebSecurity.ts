@@ -1,7 +1,6 @@
 import crypto from 'crypto'
 import express, { Router, Request, Response, NextFunction } from 'express'
 import helmet from 'helmet'
-import { IncomingMessage, ServerResponse } from 'http'
 import config from '../config'
 
 export default function setUpWebSecurity(): Router {
@@ -14,6 +13,11 @@ export default function setUpWebSecurity(): Router {
     res.locals.cspNonce = crypto.randomBytes(16).toString('hex')
     next()
   })
+  const scriptSrc = [
+    "'self'",
+    (_req: Request, res: Response) => `'nonce-${res.locals.cspNonce}'`,
+    'js.monitor.azure.com',
+  ] as Array<string>
   router.use(
     helmet({
       contentSecurityPolicy: {
@@ -25,17 +29,16 @@ export default function setUpWebSecurity(): Router {
           // <link href="http://example.com/" rel="stylesheet" nonce="{{ cspNonce }}">
           // This ensures only scripts we trust are loaded, and not anything injected into the
           // page by an attacker.
-          scriptSrc: [
-            "'self'",
-            (_req: IncomingMessage, res: ServerResponse) => `'nonce-${(res as Response).locals.cspNonce}'`,
-          ],
-          styleSrc: [
-            "'self'",
-            (_req: IncomingMessage, res: ServerResponse) => `'nonce-${(res as Response).locals.cspNonce}'`,
-          ],
+          scriptSrc,
+          styleSrc: ["'self'", (_req: Request, res: Response) => `'nonce-${res.locals.cspNonce}'`],
           fontSrc: ["'self'"],
           formAction: [`'self' ${config.apis.hmppsAuth.externalUrl}`],
-          connectSrc: ["'self' https://northeurope-0.in.applicationinsights.azure.com https://js.monitor.azure.com"],
+          connectSrc: [
+            "'self'",
+            (_req: Request, res: Response) => `'nonce-${res.locals.cspNonce}'`,
+            'https://northeurope-0.in.applicationinsights.azure.com/v2/track',
+            'https://js.monitor.azure.com',
+          ],
           ...(config.production ? {} : { upgradeInsecureRequests: null }),
         },
       },

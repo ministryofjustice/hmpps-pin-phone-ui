@@ -107,4 +107,8 @@ export interface CallHistoryRecord {
   contactName: string
   contactTypeDescription: string
   prisonCode: string
+export interface TransactionHistory {
+  date: string
+  time: string
+  amount: string
 }

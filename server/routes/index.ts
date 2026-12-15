@@ -8,6 +8,7 @@ import buyCreditConfirmation from './pin-phone/buy-credit-confirmation'
 import viewContacts from './pin-phone/view-contacts'
 import viewCallHistoryRoutes from './pin-phone/view-call-history'
 import requireFeatureFlag from '../middleware/featureFlag'
+import viewTransactions from './pin-phone/transaction-history'
 
 export default function routes({ auditService, pinPhoneService, telemetryService }: Services): Router {
   const router = Router()
@@ -23,5 +24,6 @@ export default function routes({ auditService, pinPhoneService, telemetryService
   viewContacts(router, auditService, pinPhoneService, telemetryService)
   router.use('/pin-phone/view-call-history', requireFeatureFlag('view-call-history'))
   viewCallHistoryRoutes(router, auditService, pinPhoneService, telemetryService)
+  viewTransactions(router, auditService, pinPhoneService, telemetryService)
   return router
 }
