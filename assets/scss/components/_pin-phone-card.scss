@@ -39,11 +39,11 @@ $app-card-width: 210px;
     background-color: $app-card-blue;
     color: govuk-colour("white");
   }
-}
 
-.app-card--purple & {
-  background-color: $app-card-purple;
-  color: govuk-colour("white");
+  .app-card--purple & {
+    background-color: $app-card-purple;
+    color: govuk-colour("white");
+  }
 }
 
 .app-card__icon {
