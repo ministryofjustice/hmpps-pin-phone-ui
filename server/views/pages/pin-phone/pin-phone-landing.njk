@@ -54,5 +54,61 @@
         <p class="govuk-body app-card__description">View your call history.</p>
       </div>
     </div>
+    <div class="app-card app-card--orange">
+      <div class="app-card__header">
+        <svg
+          class="app-card__icon"
+          viewBox="260 20 235 240"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M306 219V55C306 43 314 33 326 33H480V229C480 239 474 247 465 247H294C283 247 275 235 275 219H453"
+            stroke="white"
+            stroke-width="6"
+            stroke-linejoin="round"
+          />
+
+          <path
+            d="M453 219C447 228 447 239 457 247"
+            stroke="white"
+            stroke-width="6"
+          />
+
+          <path
+            d="M334 76H449M334 109H387M334 142H369"
+            stroke="white"
+            stroke-width="6"
+            stroke-linecap="round"
+          />
+
+          <text
+            x="391"
+            y="198"
+            fill="white"
+            font-family="Arial, sans-serif"
+            font-size="105"
+            font-weight="bold"
+          >£</text>
+        </svg>
+      </div>
+
+      <div class="app-card__body">
+        <h2 class="app-card__title">
+          <a
+            href="{{ viewTransactionsUrl }}"
+            class="govuk-link govuk-link--no-visited-state app-card__link"
+          >
+            Transactions
+          </a>
+        </h2>
+        <p class="govuk-body app-card__description">
+          View your recent transactions.
+        </p>
+      </div>
+    </div>
+
   </div>
 {% endblock %}

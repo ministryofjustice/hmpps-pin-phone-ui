@@ -27,6 +27,7 @@ export default function pinPhoneRoutes(
       buyCreditsUrl: PATHS.BUY_CREDIT,
       viewContactsUrl: PATHS.VIEW_CONTACTS,
       viewCallHistoryUrl: PATHS.VIEW_CALL_HISTORY,
+      viewTransactionsUrl: PATHS.VIEW_TRANSACTION,
     })
   })
 
