@@ -40,7 +40,7 @@ $app-card-width: 210px;
     color: govuk-colour("white");
   }
 
-  .app-card--orange {
+  .app-card--orange & {
     background-color: $app-card-orange;
     color: govuk-colour("white");
   }
