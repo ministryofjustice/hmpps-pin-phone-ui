@@ -39,9 +39,10 @@
   </div>
 
   {# View by Month / Year filter #}
-<h2 class="govuk-heading-s govuk-!-margin-bottom-2">View by</h2>
-<form method="get" class="govuk-!-margin-bottom-6">
-  <div class="horizontal-form">
+<h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+<div class="history-tab-filter govuk-!-display-none-print">
+<div class="govuk-heading-m">View by</div>
+<form class="horizontal-form">
     {{ govukSelect({
       id: "month",
       name: "month",
@@ -64,9 +65,8 @@
       preventDoubleClick: true,
       classes: "govuk-!-margin-bottom-0"
     }) }}
-  </div>
-</form>
-
+  </form>
+</div>
   {% if tableRows.length %}
     {{ govukTable({
       classes: "govuk-!-width-three-quarters",
