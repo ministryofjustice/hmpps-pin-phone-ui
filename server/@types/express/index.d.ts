@@ -12,6 +12,10 @@ export declare module 'express-session' {
     allContacts: PrisonerContact[]
     callRecords: CallHistoryRecord[]
     allTransactions: TransactionHistory[]
+    contactName: string
+    contactType: string
+    contactRelation: string
+    phoneNumber: string
   }
 }
 
