@@ -44,10 +44,10 @@ export default function contactCallHistoryRoutes(
     const calls = req.session.callRecords || []
 
     // Store retrieved records in session
-    req.session.contactName = String(req.query.name ?? '').trim()
-    req.session.contactType = String(req.query.type ?? '').trim()
-    req.session.contactRelation = String(req.query.desc ?? '').trim()
-    req.session.phoneNumber = String(req.query.phoneNumber ?? '').trim()
+    req.session.contactName = String(req.query.name ?? req.session.contactName).trim()
+    req.session.contactType = String(req.query.type ?? req.session.contactType).trim()
+    req.session.contactRelation = String(req.query.desc ?? req.session.contactRelation).trim()
+    req.session.phoneNumber = String(req.query.phoneNumber ?? req.session.phoneNumber).trim()
 
     const { contactName } = req.session
     const { contactType } = req.session
