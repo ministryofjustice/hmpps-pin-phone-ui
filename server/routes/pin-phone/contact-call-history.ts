@@ -45,7 +45,7 @@ export default function contactCallHistoryRoutes(
     const contactName = String(req.query.name ?? '').trim()
     const contactType = String(req.query.type ?? '').trim()
     const contactRelation = String(req.query.desc ?? '').trim()
-    const callId = Number(String(req.query.callId ?? '').trim())
+    // const callId = Number(String(req.query.callId ?? '').trim())
     const phoneNumber = String(req.query.phoneNumber ?? '').trim()
 
     if (calls.length === 0) {
@@ -67,7 +67,7 @@ export default function contactCallHistoryRoutes(
       pinPhoneApps: config.prisonerAppsUrl,
       tableRows: formatSpecificCallHistoryForTable(
         pageContacts,
-        Number(callId),
+        contactName,
         Number(selectedMonth),
         Number(selectedYear),
       ),
@@ -99,13 +99,13 @@ function getPaginatedSpecificCallHistory(records: CallHistoryRecord[], page: num
  */
 function formatSpecificCallHistoryForTable(
   callRecords: CallHistoryRecord[],
-  callId: number,
+  contactName: string,
   selectedMonth?: number,
   selectedYear?: number,
 ) {
   return callRecords
     .filter(record => {
-      if (record.id !== callId || !record.callTime) return false
+      if (record.contactName !== contactName || !record.callTime) return false
 
       const callDate = new Date(record.callTime)
       if (Number.isNaN(callDate.getTime())) return false
