@@ -62,7 +62,7 @@ export default function contactCallHistoryRoutes(
     }
 
     const currentPage = Number.parseInt(req.query.page as string, 10) || 0
-    const { pageContacts, totalElements } = getPaginatedSpecificCallHistory(calls, currentPage)
+    const { pageContacts, totalElements } = getPaginatedSpecificCallHistory(calls, currentPage, contactName)
 
     const url = new URL(`${req.protocol}://${req.get('host')}${req.originalUrl}`)
     const pagination = paginationService.getPagination({ totalElements, page: currentPage, size: PAGE_SIZE }, url)
@@ -90,13 +90,14 @@ export default function contactCallHistoryRoutes(
   return router
 }
 
-function getPaginatedSpecificCallHistory(records: CallHistoryRecord[], page: number) {
+function getPaginatedSpecificCallHistory(records: CallHistoryRecord[], page: number, name: string) {
+  const filteredRecords = records.filter(record => record.contactName === name)
   const start = page * PAGE_SIZE
-  const end = Math.min(start + PAGE_SIZE, records.length)
+  const end = Math.min(start + PAGE_SIZE, filteredRecords.length)
 
   return {
-    pageContacts: records.slice(start, end),
-    totalElements: records.length,
+    pageContacts: filteredRecords.slice(start, end),
+    totalElements: filteredRecords.length,
   }
 }
 
