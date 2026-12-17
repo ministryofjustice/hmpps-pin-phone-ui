@@ -42,11 +42,11 @@ export default function contactCallHistoryRoutes(
     const user = req.user as LaunchpadUser
 
     const calls = req.session.callRecords || []
-    const contactName = req.query.name
-    const contactType = req.query.type
-    const contactRelation = req.query.desc
-    const { callId } = req.query
-    const { phoneNumber } = req.query
+    const contactName = String(req.query.name ?? '').trim()
+    const contactType = String(req.query.type ?? '').trim()
+    const contactRelation = String(req.query.desc ?? '').trim()
+    const callId = Number(String(req.query.callId ?? '').trim())
+    const phoneNumber = String(req.query.phoneNumber ?? '').trim()
 
     if (calls.length === 0) {
       return res.render('pages/pin-phone/contact-call-history', {
