@@ -168,8 +168,8 @@ function formatCallHistoryForTable(callRecords: CallHistoryRecord[]) {
           <a class="govuk-link"
              href="${PATHS.VIEW_CONTACT_DETAILS}?callId=${record.id}
              &type=${record.type}&name=${encodeURIComponent(record.contactName)}
-             &desc=${record.contactTypeDescription}"
-             onclick='sessionStorage.setItem("callHistoryPayload", JSON.stringify(${JSON.stringify(record)}))'>
+             &desc=${record.contactTypeDescription}
+             &phoneNumber=${record.phoneNumber}"'>
             ${escapeHtml(record.contactName || 'Unknown')}
           </a>
         `,
