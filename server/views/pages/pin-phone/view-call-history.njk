@@ -15,6 +15,36 @@
 {% block content %}
 <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
 
+  {# View by Month / Year filter #}
+<h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+<div class="history-tab-filter govuk-!-display-none-print">
+<div class="govuk-heading-m">View by</div>
+<form class="horizontal-form">
+    {{ govukSelect({
+      id: "month",
+      name: "month",
+      label: { text: "Month" },
+      formGroup: { classes: "govuk-!-margin-bottom-0" },
+      items: monthItems
+    }) }}
+
+    {{ govukSelect({
+      id: "year",
+      name: "year",
+      label: { text: "Year" },
+      formGroup: { classes: "govuk-!-margin-bottom-0" },
+      items: yearItems
+    }) }}
+
+    {{ govukButton({
+      text: "View",
+      type: "submit",
+      preventDoubleClick: true,
+      classes: "govuk-!-margin-bottom-0"
+    }) }}
+  </form>
+</div>
+
 {% if hasCallHistory %}
 
 {{ govukTable({
