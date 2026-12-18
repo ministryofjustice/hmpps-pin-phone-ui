@@ -45,5 +45,25 @@ export default function setUpWebSecurity(): Router {
       crossOriginEmbedderPolicy: true,
     }),
   )
+
+  // Restrict access to browser features not required by PIN Phone
+  router.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader(
+      'Permissions-Policy',
+      [
+        'accelerometer=()',
+        'camera=()',
+        'geolocation=()',
+        'gyroscope=()',
+        'magnetometer=()',
+        'microphone=()',
+        'payment=()',
+        'usb=()',
+        'fullscreen=(self)',
+      ].join(', '),
+    )
+
+    next()
+  })
   return router
 }
