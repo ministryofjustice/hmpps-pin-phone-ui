@@ -258,6 +258,20 @@ describe('GET /pin-phone/view-call-history', () => {
     expect(response.text).toContain('1 total results')
   })
 
+  it('should handle a null call time', async () => {
+    pinPhoneService.retrieveCallHistory.mockResolvedValue([
+      createCallRecord({
+        callTime: null,
+        duration: 120,
+        costPence: 50,
+      }),
+    ])
+
+    const response = await request(app).get(PATHS.VIEW_CALL_HISTORY).query({ page: 0 })
+
+    expect(response.status).toBe(200)
+  })
+
   it('should format call duration greater than one hour', async () => {
     pinPhoneService.retrieveCallHistory.mockResolvedValue([
       createCallRecord({
