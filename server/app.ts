@@ -30,8 +30,8 @@ export default function createApp(services: Services): express.Application {
   app.set('port', process.env.PORT || 3000)
 
   app.locals.launchpadHome = config.launchpadHome
-  app.use(setUpHealthChecks(services.applicationInfo))
   app.use(setUpWebSecurity())
+  app.use(setUpHealthChecks(services.applicationInfo))
   app.use(
     telemetryMiddleware.addUserMetadataToTelemetry({
       getAttributes: (_req, res: express.Response) => ({ username: res.locals.user?.username }),
