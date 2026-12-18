@@ -262,8 +262,6 @@ describe('GET /pin-phone/view-call-history', () => {
     pinPhoneService.retrieveCallHistory.mockResolvedValue([
       createCallRecord({
         callTime: null,
-        duration: 120,
-        costPence: 50,
       }),
     ])
 
