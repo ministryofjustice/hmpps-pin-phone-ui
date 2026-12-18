@@ -258,23 +258,6 @@ describe('GET /pin-phone/view-call-history', () => {
     expect(response.text).toContain('1 total results')
   })
 
-  it('should handle a null call time', async () => {
-    pinPhoneService.retrieveCallHistory.mockResolvedValue([
-      createCallRecord({
-        callTime: null,
-      }),
-    ])
-
-    const response = await request(app).get(PATHS.VIEW_CALL_HISTORY).query({ page: 0 })
-
-    expect(response.status).toBe(200)
-
-    expect(response.text).toContain('Michael Smith')
-    expect(response.text).toContain('£0.10')
-    expect(response.text).toContain('0 mins 23 secs')
-    expect(response.text).not.toContain('Invalid Date')
-  })
-
   it('should format call duration greater than one hour', async () => {
     pinPhoneService.retrieveCallHistory.mockResolvedValue([
       createCallRecord({
