@@ -13,6 +13,21 @@ import TelemetryService from '../../services/telemetryService'
 
 const PAGE_SIZE = 10
 
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
+
 export default function viewCallHistoryRoutes(
   router: Router,
   auditService: AuditService,
@@ -25,6 +40,8 @@ export default function viewCallHistoryRoutes(
         who: res.locals.user.username,
         correlationId: req.id,
       })
+      const selectedMonth = (req.query.month as string | undefined) || String(new Date().getMonth() + 1)
+      const selectedYear = (req.query.year as string | undefined) || String(new Date().getFullYear())
 
       const user = req.user as LaunchpadUser
 
@@ -79,7 +96,7 @@ export default function viewCallHistoryRoutes(
       const page = Math.min(currentPage, totalPages - 1)
 
       // Paginate call history
-      const { pageCallHistory, totalElements } = getPaginatedCallHistory(calls, page)
+      const { pageCallHistory, totalElements } = getPaginatedCallHistory(calls, page, selectedMonth, selectedYear)
 
       // Generate pagination URL
       const url = new URL(`${req.protocol}://${req.get('host')}${req.originalUrl}`)
@@ -95,9 +112,11 @@ export default function viewCallHistoryRoutes(
 
       return res.render('pages/pin-phone/view-call-history', {
         pinPhoneApps: config.prisonerAppsUrl,
-        tableRows: formatCallHistoryForTable(pageCallHistory),
+        tableRows: formatCallHistoryForTable(pageCallHistory, Number(selectedMonth), Number(selectedYear)),
         pagination,
         hasCallHistory: true,
+        monthItems: buildMonthItems(selectedMonth),
+        yearItems: buildYearItems(selectedYear),
       })
     } catch (error) {
       return next(error)
@@ -110,69 +129,119 @@ export default function viewCallHistoryRoutes(
 /**
  * Paginate call history records.
  */
-function getPaginatedCallHistory(calls: CallHistoryRecord[], page: number) {
+function getPaginatedCallHistory(
+  calls: CallHistoryRecord[],
+  page: number,
+  selectedMonth: string,
+  selectedYear: string,
+) {
+  const filteredCalls = calls.filter(call => {
+    if (selectedMonth || selectedYear) {
+      if (!call.callTime) {
+        const callDate = new Date(call.callTime)
+        if (!Number.isNaN(callDate.getTime())) {
+          const parts = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Europe/London',
+            month: 'numeric',
+            year: 'numeric',
+          }).formatToParts(callDate)
+
+          return (
+            Number(parts.find(p => p.type === 'month')?.value) === Number(selectedMonth) &&
+            Number(parts.find(p => p.type === 'year')?.value) === Number(selectedYear)
+          )
+        }
+      }
+    }
+    return true
+  })
   const start = page * PAGE_SIZE
-  const end = Math.min(start + PAGE_SIZE, calls.length)
+  const end = Math.min(start + PAGE_SIZE, filteredCalls.length)
 
   return {
-    pageCallHistory: calls.slice(start, end),
-    totalElements: calls.length,
+    pageCallHistory: filteredCalls.slice(start, end),
+    totalElements: filteredCalls.length,
   }
 }
 
 /**
  * Format call records for the GOV.UK table.
  */
-function formatCallHistoryForTable(callRecords: CallHistoryRecord[]) {
-  return callRecords.map(record => {
-    const callDate = record.callTime ? new Date(record.callTime) : null
+function formatCallHistoryForTable(callRecords: CallHistoryRecord[], selectedMonth?: number, selectedYear?: number) {
+  return callRecords
+    .filter(record => {
+      if (selectedMonth || selectedYear) {
+        if (!record.callTime) return false
 
-    const validCallDate = callDate && !Number.isNaN(callDate.getTime()) ? callDate : null
+        const callDate = new Date(record.callTime)
+        if (Number.isNaN(callDate.getTime())) return false
 
-    const formattedDate = validCallDate
-      ? validCallDate.toLocaleDateString('en-GB', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
+        const parts = new Intl.DateTimeFormat('en-GB', {
           timeZone: 'Europe/London',
-        })
-      : ''
+          month: 'numeric',
+          year: 'numeric',
+        }).formatToParts(callDate)
 
-    const formattedTime = validCallDate
-      ? validCallDate
-          .toLocaleTimeString('en-GB', {
-            hour: 'numeric',
-            minute: '2-digit',
-            hour12: true,
+        const callMonth = Number(parts.find(p => p.type === 'month')?.value)
+        const callYear = Number(parts.find(p => p.type === 'year')?.value)
+
+        if (selectedMonth && callMonth !== selectedMonth) return false
+        if (selectedYear && callYear !== selectedYear) return false
+      }
+      return true
+    })
+    .map(record => {
+      const callDate = record.callTime ? new Date(record.callTime) : null
+
+      const validCallDate = callDate && !Number.isNaN(callDate.getTime()) ? callDate : null
+
+      const formattedDate = validCallDate
+        ? validCallDate.toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
             timeZone: 'Europe/London',
           })
-          .replace(/\s/g, '')
-          .toLowerCase()
-      : ''
+        : ''
 
-    return [
-      {
-        text: formattedDate,
-      },
-      {
-        text: formattedTime,
-      },
-      {
-        text: formatDuration(record.duration),
-      },
-      {
-        text: `£${(record.costPence / 100).toFixed(2)}`,
-      },
-      {
-        html: `
+      const formattedTime = validCallDate
+        ? validCallDate
+            .toLocaleTimeString('en-GB', {
+              hour: 'numeric',
+              minute: '2-digit',
+              hour12: true,
+              timeZone: 'Europe/London',
+            })
+            .replace(/\s/g, '')
+            .toLowerCase()
+        : ''
+
+      return [
+        {
+          text: formattedDate,
+        },
+        {
+          text: formattedTime,
+        },
+        {
+          text: formatDuration(record.duration),
+        },
+        {
+          text: `£${(record.costPence / 100).toFixed(2)}`,
+        },
+        {
+          html: `
           <a class="govuk-link"
-             href="${PATHS.VIEW_CONTACT_DETAILS}?callId=${record.id}">
+             href="${PATHS.VIEW_CONTACT_DETAILS}?callId=${record.id}
+             &type=${record.type}&name=${encodeURIComponent(record.contactName)}
+             &desc=${record.contactTypeDescription}
+             &phoneNumber=${record.phoneNumber}"'>
             ${escapeHtml(record.contactName || 'Unknown')}
           </a>
         `,
-      },
-    ]
-  })
+        },
+      ]
+    })
 }
 /**
  * Convert call duration from seconds to a readable format.
@@ -201,4 +270,33 @@ function escapeHtml(value: string): string {
 
     return entities[character]
   })
+}
+
+function buildMonthItems(selectedMonth?: string) {
+  const activeMonth = selectedMonth || String(new Date().getMonth() + 1) // Defaults to current month ("12")
+
+  return MONTHS.map((name, index) => {
+    const value = String(index + 1)
+    return {
+      value,
+      text: name,
+      selected: activeMonth === value,
+    }
+  })
+}
+
+function buildYearItems(selectedYear?: string, startYear = new Date().getFullYear() - 5) {
+  const currentYear = new Date().getFullYear()
+  const activeYear = selectedYear || String(currentYear) // Defaults to current year (2026)
+
+  const years: string[] = []
+  for (let year = currentYear; year >= startYear; year -= 1) {
+    years.push(String(year))
+  }
+
+  return years.map(year => ({
+    value: year,
+    text: year,
+    selected: activeYear === year,
+  }))
 }
