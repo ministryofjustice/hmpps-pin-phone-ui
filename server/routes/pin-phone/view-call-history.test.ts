@@ -286,10 +286,13 @@ describe('GET /pin-phone/view-call-history', () => {
 
   it('should render contact name as a clickable link', async () => {
     pinPhoneService.retrieveCallHistory.mockResolvedValue([
-      createCallRecord({
-        id: 2147524003,
-        contactName: 'Michael Smith',
-      }),
+      {
+        ...createCallRecord({
+          id: 2147524003,
+          contactName: 'Michael Smith',
+        }),
+        callTime: new Date('2026-12-15T10:30:00Z'),
+      },
     ])
 
     const response = await request(app).get(PATHS.VIEW_CALL_HISTORY).query({ page: 0 })

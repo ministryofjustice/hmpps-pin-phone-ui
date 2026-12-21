@@ -96,7 +96,7 @@ export default function viewCallHistoryRoutes(
       const page = Math.min(currentPage, totalPages - 1)
 
       // Paginate call history
-      const { pageCallHistory, totalElements } = getPaginatedCallHistory(calls, page)
+      const { pageCallHistory, totalElements } = getPaginatedCallHistory(calls, page, selectedMonth, selectedYear)
 
       // Generate pagination URL
       const url = new URL(`${req.protocol}://${req.get('host')}${req.originalUrl}`)
@@ -129,13 +129,38 @@ export default function viewCallHistoryRoutes(
 /**
  * Paginate call history records.
  */
-function getPaginatedCallHistory(calls: CallHistoryRecord[], page: number) {
+function getPaginatedCallHistory(
+  calls: CallHistoryRecord[],
+  page: number,
+  selectedMonth: string,
+  selectedYear: string,
+) {
+  const filteredCalls = calls.filter(call => {
+    if (selectedMonth || selectedYear) {
+      if (!call.callTime) {
+        const callDate = new Date(call.callTime)
+        if (!Number.isNaN(callDate.getTime())) {
+          const parts = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Europe/London',
+            month: 'numeric',
+            year: 'numeric',
+          }).formatToParts(callDate)
+
+          return (
+            Number(parts.find(p => p.type === 'month')?.value) === Number(selectedMonth) &&
+            Number(parts.find(p => p.type === 'year')?.value) === Number(selectedYear)
+          )
+        }
+      }
+    }
+    return true
+  })
   const start = page * PAGE_SIZE
-  const end = Math.min(start + PAGE_SIZE, calls.length)
+  const end = Math.min(start + PAGE_SIZE, filteredCalls.length)
 
   return {
-    pageCallHistory: calls.slice(start, end),
-    totalElements: calls.length,
+    pageCallHistory: filteredCalls.slice(start, end),
+    totalElements: filteredCalls.length,
   }
 }
 
