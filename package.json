@@ -85,7 +85,7 @@
     "@types/passport-oauth2": "^1.8.0",
     "@types/superagent": "^8.1.11",
     "@types/supertest": "^7.2.1",
-    "audit-ci": "^7.1.0",
+    "audit-ci": "^8.0.1",
     "aws-sdk-client-mock": "^4.1.0",
     "del": "9.0.1",
     "esbuild": "^0.28.2",
